@@ -8,7 +8,7 @@ Backend mínimo que expone las dos rutas que tu app Flutter necesita en Modo Nub
 ## Probarlo en tu computadora primero (opcional pero recomendado)
 
 ```bash
-cd backend-nube
+cd hidroponia-backend
 npm install
 npm start
 ```
@@ -31,23 +31,18 @@ curl http://localhost:3000/lecturas/ultima
 
 Si ambas responden bien, ya está listo para subir a Railway.
 
-## Desplegar en Railway
+## Estructura y pruebas
 
-1. Si es un proyecto nuevo: crea un repositorio en GitHub con estos 3 archivos (`server.js`, `package.json`, este `README.md`) y conéctalo a Railway (New Project → Deploy from GitHub repo).
-2. Si YA tienes un backend en Railway con otra estructura: copia el contenido de `server.js` dentro de tu proyecto existente (o al menos las dos rutas `/lecturas/ultima` y `/lecturas`), agrega `cors` a tu `package.json` si no lo tienes, y haz `git add . && git commit -m "agrega ruta /lecturas/ultima" && git push`.
-3. Railway va a detectar el `package.json`, correr `npm install` y luego `npm start` automáticamente.
-4. Cuando termine de desplegar, copia la URL pública que te da Railway (algo como `https://tu-proyecto.up.railway.app`).
+- `server.js`: rutas Express y manejo de errores. Importar `createApp` no abre un puerto.
+- `readings.js`: filtra los campos numéricos y reemplaza la última lectura mediante un archivo temporal.
+- `npm test`: pruebas unitarias y HTTP después de instalar dependencias. Con Node 18+ puedes ejecutar solo `node --test readings.test.js` sin instalar nada.
 
-## Configurar la app
+Si aún no hay archivo, GET responde 404. Si falla la lectura del JSON o la escritura, el servidor responde 500, no una confirmación falsa.
 
-1. Abre la app → menú ⋮ → Ajustes de Red.
-2. Selecciona "☁️ Nube / Internet directo".
-3. Pega la URL de Railway en el campo de texto.
-4. Presiona "Probar conexión con GET /lecturas/ultima" — si acabas de desplegar y todavía no has mandado ninguna lectura, verás un 404 ("Todavía no hay ninguna lectura guardada") en vez del error anterior de "no tiene la ruta" — eso significa que la ruta YA existe, solo falta que le mandes datos.
-5. Manda una lectura de prueba con `curl` (como arriba, mmm usando tu URL de Railway en vez de localhost) o desde el botón "Registrar lectura manual" dentro de la app.
-6. Vuelve a presionar "Probar conexión" — ahora debería decir "✅ Conexión exitosa".
-7. Guarda la configuración. La app empezará a jalar esa lectura automáticamente cada 5 segundos.
+## Despliegue y Flutter
 
-## Nota sobre persistencia
+Despliega el repositorio completo con `npm start` y el puerto indicado por PORT. Configura la URL base en Ajustes de Red → Nube. Envía una lectura antes de comprobar GET.
 
-Este backend guarda la última lectura en un archivo local (`lecturas.json`). Es suficiente para lo que tu app necesita ahora mismo (solo lee "la última"), pero **no conserva historial** ni sobrevive a un nuevo despliegue en Railway (el disco se reinicia con cada `git push`). Si más adelante quieres que el backend también guarde histórico completo (no solo la última lectura), lo correcto es agregar una base de datos — Railway ofrece Postgres gratis en el mismo proyecto — y puedo ayudarte a conectarlo cuando lo necesites.
+El archivo local no conserva historial y puede perderse al redesplegar sin volumen persistente. Usa una sola instancia. La API no autentica peticiones: úsala en una red controlada o añade control de acceso antes de exponerla.
+
+Envía `fecha` como texto ISO 8601 o déjala fuera para usar la hora del servidor. Una fecha no reconocida genera HTTP 400. Las pruebas de GitHub Actions usan Node 22, un puerto local y datos temporales.

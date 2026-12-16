@@ -4,7 +4,8 @@
   "description": "Backend minimo para el Modo Nube de la app Hidroponia Pro (GET /lecturas/ultima y POST /lecturas)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"
