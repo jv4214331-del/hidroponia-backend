@@ -1,0 +1,4 @@
+node_modules/
+lecturas.json
+lecturas.json.*.tmp
+.env
