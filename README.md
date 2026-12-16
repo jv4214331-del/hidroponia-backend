@@ -44,3 +44,5 @@ Si aún no hay archivo, GET responde 404. Si falla la lectura del JSON o la escr
 Despliega el repositorio completo con `npm start` y el puerto indicado por PORT. Configura la URL base en Ajustes de Red → Nube. Envía una lectura antes de comprobar GET.
 
 El archivo local no conserva historial y puede perderse al redesplegar sin volumen persistente. Usa una sola instancia. La API no autentica peticiones: úsala en una red controlada o añade control de acceso antes de exponerla.
+
+Envía `fecha` como texto ISO 8601 o déjala fuera para usar la hora del servidor. Una fecha no reconocida genera HTTP 400. Las pruebas de GitHub Actions usan Node 22, un puerto local y datos temporales.

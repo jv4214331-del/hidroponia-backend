@@ -14,9 +14,15 @@ test('HTTP: empty, invalid, saved, retrieved and disk failure', async t => {
     headers: { 'Content-Type': 'application/json' } });
   assert.equal((await get()).status, 404);
   assert.equal((await post({})).status, 400);
+  assert.equal((await post({ ph: 7, fecha: 'invalid' })).status, 400);
+  const malformed = await fetch(url, { method: 'POST', body: '{', headers: { 'Content-Type': 'application/json' } });
+  assert.equal(malformed.status, 400);
   const result = await (await post({ ph: 6 })).json();
   assert.equal(result.guardado.valores.ph, 6);
   assert.deepEqual(await (await get()).json(), result.guardado);
   store.save = () => { throw Error('disk'); };
   assert.equal((await post({ ph: 8 })).status, 500);
+  assert.deepEqual(await (await get()).json(), result.guardado);
+  store.latest = () => { throw Error('corrupt'); };
+  assert.equal((await get()).status, 500);
 });

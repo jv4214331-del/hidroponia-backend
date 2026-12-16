@@ -26,7 +26,7 @@ function createApp(store = fileStore(path.join(__dirname, 'lecturas.json'))) {
     const reading = parseReading(req.body);
     if (!reading) {
       return res.status(400).json({
-        error: 'No se recibió ninguna clave numérica válida. Claves esperadas: ' + sensors.join(', '),
+        error: 'Revisa la fecha y envía al menos una lectura numérica. Claves esperadas: ' + sensors.join(', '),
       });
     }
     store.save(reading);

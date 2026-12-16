@@ -13,14 +13,21 @@ function parseReading(body, now = () => new Date().toISOString()) {
   const input = body.valores && typeof body.valores === 'object' ? body.valores : body;
   const entries = sensors.filter(key => Number.isFinite(input[key]))
     .map(key => [key, input[key]]);
-  return entries.length ? { fecha: body.fecha || now(), valores: Object.fromEntries(entries) } : null;
+  if (!entries.length) return null;
+  const fecha = body.fecha ?? now();
+  if (typeof fecha !== 'string' || !Number.isFinite(Date.parse(fecha))) return null;
+  return { fecha, valores: Object.fromEntries(entries) };
 }
 
 function fileStore(path) {
   return {
     latest() {
       try {
-        return JSON.parse(fs.readFileSync(path, 'utf8'));
+        const saved = JSON.parse(fs.readFileSync(path, 'utf8'));
+        if (!saved || !saved.valores || !sensors.some(key => Number.isFinite(saved.valores[key]))) {
+          throw new Error('Invalid reading snapshot');
+        }
+        return saved;
       } catch (error) {
         if (error.code === 'ENOENT') return null;
         throw error;
